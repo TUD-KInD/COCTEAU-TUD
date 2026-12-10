@@ -144,8 +144,12 @@ docker compose exec -T db pg_dump -U public_engagement_tool public_engagement_to
 rm -f deploy/db-init/*.sql
 cp ~/periscope-live-$(date +%F).sql deploy/db-init/
 
-# 3. docker-compose.yml already pins image: postgres:17 — pull it.
+# 3. Fetch the latest postgres:17 patch, and (if rolling out app changes at the
+#    same time) rebuild the BUILT images with fresh patched bases. The db image
+#    is pulled; api and web are built, so they need --build to pick up changes
+#    and --pull to refresh their python/nginx base images.
 docker compose pull db
+docker compose build --pull
 
 # 4. Replace the old (incompatible) data volume. Your step-1 dump is the backup.
 docker compose down

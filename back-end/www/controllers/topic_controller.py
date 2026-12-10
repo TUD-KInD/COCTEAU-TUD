@@ -53,7 +53,7 @@ def topic():
         Or a list of retrieved topic objects.
         (for GET with no URL query parameters)
     """
-    rj = request.json
+    rj = request.get_json(silent=True)
 
     # Sanity and permission check
     # (POST, PATCH, and DELETE methods are for administrators only)

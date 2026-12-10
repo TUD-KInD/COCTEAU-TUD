@@ -79,7 +79,7 @@ def vision():
         (for GET with no URL query parameters)
         (for GET with scenario_id or user_id in the URL query parameters)
     """
-    rj = request.json
+    rj = request.get_json(silent=True)
 
     # Sanity and permission check
     # (POST, PATCH, and DELETE methods are for administrators only)

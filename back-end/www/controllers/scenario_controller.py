@@ -74,7 +74,7 @@ def scenario():
         (for GET with topic_id in the URL query parameters)
         (for GET with no URL query parameters)
     """
-    rj = request.json
+    rj = request.get_json(silent=True)
 
     # Sanity and permission check
     # (POST, PATCH, and DELETE methods are for administrators only)

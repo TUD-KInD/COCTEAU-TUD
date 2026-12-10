@@ -349,7 +349,7 @@ def get_visions_by_scenario(scenario_id, paginate=True, order="desc", page_numbe
         q = q.order_by(func.random())
 
     if paginate == True:
-        visions = q.paginate(page_number, page_size, True)
+        visions = q.paginate(page=page_number, per_page=page_size, error_out=True)
     else:
         visions = q.all()
 
@@ -395,7 +395,7 @@ def get_visions_by_user(user_id, paginate=True, order="desc", page_number=1, pag
         q = q.order_by(func.random())
 
     if paginate == True:
-        visions = q.paginate(page_number, page_size, True)
+        visions = q.paginate(page=page_number, per_page=page_size, error_out=True)
     else:
         visions = q.all()
 
@@ -434,7 +434,7 @@ def get_all_visions(paginate=True, order="desc", page_number=1, page_size=30):
         q = q.order_by(func.random())
 
     if paginate == True:
-        visions = q.paginate(page_number, page_size, True)
+        visions = q.paginate(page=page_number, per_page=page_size, error_out=True)
     else:
         visions = q.all()
 

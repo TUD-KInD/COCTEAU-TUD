@@ -32,7 +32,7 @@ def template():
     XXX
         This is the XXX object.
     """
-    rj = request.json
+    rj = request.get_json(silent=True)
 
     # Sanity and permission check
     # (POST, PATCH, and DELETE methods are for administrators only)

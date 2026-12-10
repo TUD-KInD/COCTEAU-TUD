@@ -1,7 +1,10 @@
 """Schema for object serialization and deserialization."""
 
 from flask_marshmallow import Marshmallow
-from marshmallow_enum import EnumField
+# marshmallow_enum is abandoned; use marshmallow's built-in Enum field instead.
+# Aliased to EnumField so the existing call sites stay unchanged. Both serialize
+# the enum member name by default (by_value=False), preserving the JSON output.
+from marshmallow.fields import Enum as EnumField
 from models.model import Topic
 from models.model import Scenario
 from models.model import Question

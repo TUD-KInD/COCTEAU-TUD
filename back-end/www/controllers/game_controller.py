@@ -62,7 +62,7 @@ def game():
         The retrieved game object.
         Or a list of retrieved game objects.
     """
-    rj = request.json
+    rj = request.get_json(silent=True)
 
     # Sanity and permission check
     # GET operations expose the user_id behind each game and are only used by

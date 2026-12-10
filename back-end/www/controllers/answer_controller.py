@@ -72,7 +72,7 @@ def answer():
         The retrieved answer object.
         Or a list of retrieved answer objects.
     """
-    rj = request.json
+    rj = request.get_json(silent=True)
 
     # Sanity and permission check
     # (POST, PATCH, and DELETE methods are for administrators only)

@@ -6,7 +6,9 @@ FROM python:3.9-slim
 # afterwards to keep the image small. psycopg2-binary and pandas ship as wheels.
 COPY requirements.txt /app/requirements.txt
 RUN apt-get update \
+    && apt-get upgrade -y \
     && apt-get install -y --no-install-recommends build-essential \
+    && pip install --no-cache-dir --upgrade pip setuptools wheel \
     && pip install --no-cache-dir -r /app/requirements.txt \
     && apt-get purge -y --auto-remove build-essential \
     && rm -rf /var/lib/apt/lists/*

@@ -6,7 +6,7 @@ nginx reverse proxy:
 
 | Service | Image            | Role                                                   |
 |---------|------------------|--------------------------------------------------------|
-| `db`    | postgres:13      | Database (data in the named volume `db-data`)          |
+| `db`    | postgres:17      | Database (data in the named volume `db-data`)          |
 | `api`   | built locally    | Flask app served by uWSGI, mounted at `/periscope/api` |
 | `web`   | built locally    | nginx serving the front-end + proxying the API         |
 
@@ -126,6 +126,40 @@ docker compose exec api sh -c 'cd tests && python run_all_tests.py'
 git pull
 docker compose up -d --build        # rebuilds api/web; db volume is untouched
 ```
+
+## Upgrading PostgreSQL (major version, e.g. 13 → 17)
+
+A PostgreSQL major upgrade cannot read the old data directory, so the `db`
+volume must be rebuilt from a dump (a plain-SQL dump restores forward into any
+newer major). On a server that already ran an older major with live data:
+
+```sh
+# 1. Back up the LIVE database (this file is both the restore source and the
+#    rollback safety net). Always dump live — do NOT trust an older repo dump,
+#    since the app writes rows on ordinary use (anonymous logins, answers, etc.).
+docker compose exec -T db pg_dump -U public_engagement_tool public_engagement_tool \
+  > ~/periscope-live-$(date +%F).sql
+
+# 2. Make that dump the one restored on first init:
+rm -f deploy/db-init/*.sql
+cp ~/periscope-live-$(date +%F).sql deploy/db-init/
+
+# 3. docker-compose.yml already pins image: postgres:17 — pull it.
+docker compose pull db
+
+# 4. Replace the old (incompatible) data volume. Your step-1 dump is the backup.
+docker compose down
+docker volume rm <project>_db-data        # e.g. cocteau-tud_db-data; see `docker volume ls`
+docker compose up -d                       # fresh PG17 volume auto-restores the dump
+
+# 5. Verify counts match the backup, then confirm the app:
+docker compose exec -T db psql -U public_engagement_tool -d public_engagement_tool \
+  -c 'SELECT count(*) FROM "user";'
+curl -s http://127.0.0.1:8080/periscope/api/
+```
+
+Downtime is only the dump+restore window (seconds at this data size). The app
+needs no changes — psycopg2 talks to PG17 and the connection string is unchanged.
 
 ## Common operations
 

@@ -1,7 +1,8 @@
 # Deployment stack for https://kind.io.tudelft.nl/periscope
 #
 # Three services:
-#   db  - PostgreSQL 13 (matches the production dump), data in a named volume
+#   db  - PostgreSQL 17 (plain-SQL dump from PG13 restores forward-compatibly),
+#         data in a named volume
 #   api - Flask app served by uWSGI, mounted at /periscope/api
 #   web - nginx serving the front-end and reverse-proxying the API
 #
@@ -12,7 +13,7 @@
 
 services:
   db:
-    image: postgres:13
+    image: postgres:17
     environment:
       POSTGRES_USER: public_engagement_tool
       POSTGRES_DB: public_engagement_tool
